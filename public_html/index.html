@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Final - Programación Front End</title>
+    
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- CSS Personalizado -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        .bg-morado {
+            background-color: #6a0dad !important;
+        }
+        .btn-morado {
+            background-color: #6a0dad;
+            border-color: #6a0dad;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .btn-morado:hover {
+            background-color: #4b0082;
+            border-color: #4b0082;
+            color: #ffffff;
+        }
+        .nav-link.active {
+            background-color: rgba(255,255,255,0.2);
+            font-weight: bold;
+        }
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+        }
+        .card-header {
+            border-radius: 12px 12px 0 0 !important;
+        }
+        .btn {
+            border-radius: 8px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- BARRA DE NAVEGACIÓN -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-morado shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold fs-2" href="#">
+                    <i class="bi bi-mortarboard-fill me-2"></i>Sistema Académico
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContenido">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navContenido">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" 
+                               :class="{ active: pestanaActiva === 'calculo' }" 
+                               href="#" 
+                               @click.prevent="pestanaActiva = 'calculo'">
+                                <i class="bi bi-calculator me-1"></i> Cálculo de Calificaciones
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" 
+                               :class="{ active: pestanaActiva === 'registro' }" 
+                               href="#" 
+                               @click.prevent="pestanaActiva = 'registro'">
+                                <i class="bi bi-person-plus-fill me-1"></i> Formulario de Registro
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <div class="container my-5">
+
+            <!-- CÁLCULO DE CALIFICACIONES -->
+            <div v-if="pestanaActiva === 'calculo'" class="card shadow-sm fs-8">
+                <div class="card-header bg-dark text-white">
+                    <h3 class="mb-0"><i class="bi bi-calculator me-2"></i>Cálculo de Calificaciones</h3>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">Ingrese las notas (rango 10 - 70) y el porcentaje de asistencia (0 - 100).</p>
+
+                    <!-- Nota 1 -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nota 1 (35%)</label>
+                        <input type="number" 
+                               class="form-control" 
+                               :class="{ 'is-invalid': errores.nota1 }"
+                               v-model.number="nota1" 
+                               placeholder="Ingrese la primera nota">
+                        <div class="invalid-feedback" v-if="errores.nota1">{{ errores.nota1 }}</div>
+                    </div>
+
+                    <!-- Nota 2 -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nota 2 (35%)</label>
+                        <input type="number" 
+                               class="form-control" 
+                               :class="{ 'is-invalid': errores.nota2 }"
+                               v-model.number="nota2" 
+                               placeholder="Ingrese la segunda nota">
+                        <div class="invalid-feedback" v-if="errores.nota2">{{ errores.nota2 }}</div>
+                    </div>
+
+                    <!-- Nota 3 -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nota 3 (30%)</label>
+                        <input type="number" 
+                               class="form-control" 
+                               :class="{ 'is-invalid': errores.nota3 }"
+                               v-model.number="nota3" 
+                               placeholder="Ingrese la tercera nota">
+                        <div class="invalid-feedback" v-if="errores.nota3">{{ errores.nota3 }}</div>
+                    </div>
+
+                    <!-- Asistencia -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Asistencia (%)</label>
+                        <input type="number" 
+                               class="form-control" 
+                               :class="{ 'is-invalid': errores.asistencia }"
+                               v-model.number="asistencia" 
+                               placeholder="Ingrese el porcentaje de asistencia">
+                        <div class="invalid-feedback" v-if="errores.asistencia">{{ errores.asistencia }}</div>
+                    </div>
+
+                    <!-- Botón Calcular -->
+                    <button @click="calcularNotas" class="btn btn-morado w-100">
+                        <i class="bi bi-check-circle me-1"></i> Calcular
+                    </button>
+
+                    <!-- Resultado -->
+                    <div v-if="resultado" class="alert mt-4" 
+                         :class="resultado.aprobado ? 'alert-success' : 'alert-danger'">
+                        <h5 class="alert-heading">
+                            <i :class="resultado.aprobado ? 'bi bi-check-circle-fill' : 'bi bi-x-circle-fill'"></i>
+                            {{ resultado.aprobado ? '¡Aprobado!' : 'Reprobado' }}
+                        </h5>
+                        <hr>
+                        <p class="mb-1"><strong>Promedio Ponderado:</strong> {{ resultado.promedio }}</p>
+                        <p class="mb-1"><strong>Asistencia:</strong> {{ resultado.asistencia }}%</p>
+                        <p class="mb-0"><small>{{ resultado.mensaje }}</small></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORMULARIO DE REGISTRO -->
+            <div v-if="pestanaActiva === 'registro'" class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h3 class="mb-0"><i class="bi bi-person-plus-fill me-2"></i>Formulario de Registro</h3>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">Complete todos los campos para crear su cuenta.</p>
+
+                    <!-- Nombre -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nombre</label>
+                        <input type="text" 
+                               class="form-control" 
+                               :class="{ 'is-invalid': erroresReg.nombre }"
+                               v-model="registro.nombre" 
+                               placeholder="Ingrese su nombre completo">
+                        <div class="invalid-feedback" v-if="erroresReg.nombre">{{ erroresReg.nombre }}</div>
+                    </div>
+
+                    <!-- Correo -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Correo Electrónico</label>
+                        <input type="email" 
+                               class="form-control" 
+                               :class="{ 'is-invalid': erroresReg.correo }"
+                               v-model="registro.correo" 
+                               placeholder="ejemplo@correo.com">
+                        <div class="invalid-feedback" v-if="erroresReg.correo">{{ erroresReg.correo }}</div>
+                    </div>
+
+                    <!-- Contraseña -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Contraseña</label>
+                        <input type="password" 
+                               class="form-control" 
+                               :class="{ 'is-invalid': erroresReg.password }"
+                               v-model="registro.password" 
+                               placeholder="Ingrese su contraseña">
+                        <div class="invalid-feedback" v-if="erroresReg.password">{{ erroresReg.password }}</div>
+                    </div>
+
+                    <!-- Repetir Contraseña -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Repetir Contraseña</label>
+                        <input type="password" 
+                               class="form-control" 
+                               :class="{ 'is-invalid': erroresReg.password2 }"
+                               v-model="registro.password2" 
+                               placeholder="Repita su contraseña">
+                        <div class="invalid-feedback" v-if="erroresReg.password2">{{ erroresReg.password2 }}</div>
+                    </div>
+
+                    <!-- Botón Enviar -->
+                    <button @click="enviarRegistro" class="btn btn-morado w-100">
+                        <i class="bi bi-send-fill me-1"></i> Enviar Registro
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="bg-dark text-white text-center py-3 mt-5">
+            <small>© 2026 - Examen Final Programación Front End</small>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Script Personalizado -->
+    <script src="js/app.js"></script>
+</body>
+</html>
